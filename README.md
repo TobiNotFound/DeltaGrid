@@ -1,4 +1,4 @@
-# 🏎️ DeltaGrid F1
+# 🏆 DeltaGrid F1
 
 A clean, terminal-based Formula 1 dashboard built with Python and [Rich](https://github.com/Textualize/rich). DeltaGrid displays the upcoming Grand Prix weekend schedule alongside the current Top 3 Drivers and Constructors standings directly in your CLI.
 
