@@ -14,7 +14,6 @@ A clean, terminal-based Formula 1 dashboard built with Python and [Rich](https:/
 ```text
 DeltaGrid/
 ├── DeltaGrid.py        # Main entry point
-├── json/               # Local data and configuration files
 ├── pages/
 │   └── home.py         # Main dashboard layout and Rich UI rendering
 ├── resources/
