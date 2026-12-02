@@ -1,19 +1,15 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Virtual environments
 venv/
 .venv/
 env/
 ENV/
 
-# Environment variables / local secrets (in case you add API keys or tokens later)
 .env
 .env.*
 
-# OS / editor noise (optional, helps keep repos clean)
 Thumbs.db
 Desktop.ini
 .vscode/*
