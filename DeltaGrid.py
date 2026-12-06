@@ -29,12 +29,13 @@ if "error" in (race_info, driver_info, cons_info):
     sys.exit()
 
 
-# datetime(2026, 1, 25, 1, 30)
-# datetime(2026, 12, 25, 5, 30)
+# datetime(2026, 1, 25, 1, 30).astimezone()
+# datetime(2026, 12, 25, 5, 30).astimezone()
+# datetime.now().astimezone()
 # Find the next race
 next_race = None
 for race in race_info:
-    if race["race_dt"] > datetime.now():
+    if race["race_dt"] > datetime.now().astimezone():
         next_race = race
         break
 
@@ -162,7 +163,6 @@ def home():
     console.print(schedule_panel)
     console.print(drivers_panel)
     console.print(constructors_panel)
-
 
 
 if __name__ == "__main__":

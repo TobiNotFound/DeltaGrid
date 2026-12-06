@@ -1,5 +1,5 @@
 import requests
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 
 current_year = datetime.now().year
@@ -67,9 +67,11 @@ def get_race_info():
 
 
 def time_zone_con(date_str, time_str):
-    utc_dt = datetime.strptime(f"{date_str} {time_str.rstrip('Z')}", "%Y-%m-%d %H:%M:%S")
-    sl_dt = utc_dt + timedelta(hours=5, minutes=30)
-    return sl_dt
+    utc_dt = datetime.strptime(
+        f"{date_str} {time_str.rstrip('Z')}", "%Y-%m-%d %H:%M:%S"
+    ).replace(tzinfo=timezone.utc)
+    local_dt = utc_dt.astimezone()
+    return local_dt
 
 
 
