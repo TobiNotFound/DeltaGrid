@@ -1,4 +1,168 @@
-from pages.home_view import home
+import sys
+
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.align import Align
+from rich import box
+from datetime import datetime
+from resources.racelist import get_race_info
+from resources.driverstanding import get_driver_info
+from resources.constanding import get_cons_info
+
+console = Console()
+
+race_info = get_race_info()
+driver_info = get_driver_info()
+cons_info = get_cons_info()
+
+if "error" in (race_info, driver_info, cons_info):
+    error_panel = Panel(
+        Align.center(
+            f"[bold red]Error fetching data. Please check your internet connection or the API status.[/bold red]"
+        ),
+        box=box.ROUNDED,
+        border_style="bright_black",
+        width=70,
+    )
+    console.print(error_panel)
+    sys.exit()
+
+
+# datetime(2026, 1, 25, 1, 30)
+# datetime(2026, 12, 25, 5, 30)
+# Find the next race
+next_race = None
+for race in race_info:
+    if race["race_dt"] > datetime.now():
+        next_race = race
+        break
+
+
+def get_time(prompt):
+    return next_race[prompt].strftime("%I:%M %p")
+
+
+def get_day(prompt):
+    return next_race[prompt].strftime("%d %a")
+
+
+if next_race is None:
+    header_text = f"[bold sky_blue2]🏆 DELTAGRID F1 🏆[/bold sky_blue2]"
+else:
+    header_text = f"[bold sky_blue2]🏆 DELTAGRID F1 🏆[/bold sky_blue2]  |  [green]{next_race['name']}[/green] [white]({next_race['fp1_dt'].strftime('%b %d')} - {next_race['race_dt'].strftime('%b %d')})[/white]"
+
+header = Panel(
+    Align.center(
+        header_text
+    ),
+    box=box.ROUNDED,
+    border_style="bright_black",
+    width=70,
+)
+
+
+def make_panel(content, title):
+    return Panel(
+        content,
+        title=f"[bold yellow]{title}[/bold yellow]",
+        title_align="left",
+        box=box.ROUNDED,
+        border_style="bright_black",
+        width=70,
+    )
+
+
+
+schedule_table = Table(show_header=False, box=None, padding=(0, 1))
+
+if next_race is not None:
+    sessions = [(get_time("fp1_dt"), get_day("fp1_dt"), "Free Practice 1")]
+
+    if next_race["is_sprint"]:
+        sessions.extend(
+            [
+                (get_time("sprint_quali_dt"),get_day("sprint_quali_dt"),"Sprint Qualifying",),
+                (get_time("sprint_dt"), get_day("sprint_dt"), "Sprint Race"),
+            ]
+        )
+    else:
+        sessions.extend(
+            [
+                (get_time("fp2_dt"), get_day("fp2_dt"), "Free Practice 2"),
+                (get_time("fp3_dt"), get_day("fp3_dt"), "Free Practice 3"),
+            ]
+        )
+
+    sessions.extend(
+        [
+            (get_time("quali_dt"), get_day("quali_dt"), "Qualifying"),
+            (get_time("race_dt"), get_day("race_dt"), "Grand Prix Race"),
+        ]
+    )
+
+
+    for time, day, name in sessions:
+        session_style = (
+            "bold white" if name in ("Qualifying", "Grand Prix Race") else "white"
+        )
+        schedule_table.add_row(
+            f"[{session_style}]{time}[/{session_style}]",
+            "[bright_black]|[/bright_black]",
+            f"[{session_style}]{day}[/{session_style}]",
+            "[bright_black]|[/bright_black]",
+            f"[{session_style}]{name}[/{session_style}]",
+        )
+
+else:
+    schedule_table.add_row(
+        f"[red]No upcoming races for the {datetime.now().year} season.[/red]"
+    )
+
+schedule_panel = make_panel(schedule_table, "SESSION SCHEDULE")
+
+
+
+drivers_table = Table(show_header=False, box=None, padding=(0, 1))
+
+for driver in driver_info[:3]:
+    pos_style = "bold yellow" if driver["position"] == "1" else "bold white"
+    rest_style = "bold white" if driver["position"] == "1" else "white"
+    drivers_table.add_row(
+        f"[{pos_style}]P{driver["position"]}[/{pos_style}]",
+        f"[{rest_style}]#{int(driver["num"]):02d}[/{rest_style}]",
+        f"[{rest_style}]{driver["name"]}[/{rest_style}]",
+        "[bright_black]|[/bright_black]",
+        f"[{rest_style}]{driver["constructor"]}[/{rest_style}]",
+        "[bright_black]|[/bright_black]",
+        Align.right(f"[{rest_style}]{driver["points"]} pts[/{rest_style}]"),
+    )
+
+drivers_panel = make_panel(drivers_table, "DRIVER TOP 3")
+
+
+constructors_table = Table(show_header=False, box=None, padding=(0, 1))
+
+for con in cons_info[:3]:
+    pos_style = "bold yellow" if con["position"] == "1" else "bold white"
+    rest_style = "bold white" if con["position"] == "1" else "white"
+    constructors_table.add_row(
+        f"[{pos_style}]P{con["position"]}[/{pos_style}]",
+        f"[{rest_style}]{con["name"]:<10}[/{rest_style}]",
+        "[bright_black]|[/bright_black]",
+        Align.right(f"[{rest_style}]{con["points"]} pts[/{rest_style}]"),
+    )
+
+constructors_panel = make_panel(constructors_table, "CONSTRUCTOR TOP 3")
+
+
+
+def home():
+    console.print(header)
+    console.print(schedule_panel)
+    console.print(drivers_panel)
+    console.print(constructors_panel)
+
 
 
 if __name__ == "__main__":

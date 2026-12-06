@@ -16,12 +16,9 @@ A clean, terminal-based Formula 1 dashboard built with Python and [Rich](https:/
 ```text
 DeltaGrid/
 ├── DeltaGrid.py            # Main entry point
-├── pages/
-│   └── home.py             # Main dashboard layout and Rich UI rendering
 ├── resources/
 │   ├── constanding.py      # Constructor standings data fetcher
 │   ├── driverstanding.py   # Driver standings data fetcher
-│   ├── home.py             # Home view helpers
 │   └── racelist.py         # Race calendar and session schedule fetcher
 ├──images/
 │   └── preview_v1.png
